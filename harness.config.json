@@ -1,0 +1,16 @@
+{
+  "base_url": "https://anemic-cradling-fifty.ngrok-free.dev/v1",
+  "model": "inkling-mini",
+  "api_key": "not-needed",
+  "max_steps": 80,
+  "terminal_timeout": 600,
+  "max_tool_output_chars": 6000,
+  "context_budget_chars": 32000,
+  "sub_agent_max_steps": 30,
+  "show_reasoning": true,
+  "stream_reasoning": true,
+  "max_tokens": 8192,
+  "temperature": 1.0,
+  "reasoning_effort": "low",
+  "thinking_budget": 256
+}

@@ -1,0 +1,14 @@
+langchain-core>=0.3
+langgraph
+langgraph-checkpoint-sqlite
+langchain-mcp-adapters
+mcp
+openai
+httpx[socks]
+duckduckgo-search
+beautifulsoup4
+lxml
+trafilatura
+pydantic
+rich
+prompt-toolkit>=3,<4

@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "llm-harness"
+version = "0.1.0"
+description = "Claude-Code-like LLM harness: LangGraph + LangChain + MCP + plugins + meta-tools"
+requires-python = ">=3.10"
+dependencies = [
+    "langchain-core>=0.3",
+    "langgraph",
+    "langgraph-checkpoint-sqlite",
+    "langchain-mcp-adapters",
+    "mcp",
+    "openai",
+    "httpx[socks]",
+    "duckduckgo-search",
+    "beautifulsoup4",
+    "lxml",
+    "trafilatura",
+    "pydantic",
+    "rich",
+    "prompt-toolkit>=3,<4",
+]
+
+[project.scripts]
+harness = "harness.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["harness*"]
