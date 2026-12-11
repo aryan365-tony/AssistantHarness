@@ -1,0 +1,641 @@
+{
+  "generated_at_utc": "2026-12-11T11:09:48Z",
+  "baseline_v02": {
+    "passed": 76,
+    "failed": 0,
+    "skipped": 0,
+    "duration_s": 35.32
+  },
+  "final": {
+    "total": 89,
+    "passed": 89,
+    "failed": 0,
+    "skipped": 0,
+    "duration_s": 58.878
+  },
+  "cases": [
+    {
+      "classname": "tests.test_browser_real.BrowserRealTests",
+      "name": "test_real_chromium_navigation_form_upload_download_tabs_and_screenshot",
+      "time_s": 1.516,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_cli.CliTest",
+      "name": "test_chat_reopen_follow_up_and_new",
+      "time_s": 6.236,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_cli.CliTest",
+      "name": "test_chat_resumes_tool_work",
+      "time_s": 5.921,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_cli.CliTest",
+      "name": "test_effort_changes_reach_server",
+      "time_s": 3.193,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_cli.CliTest",
+      "name": "test_run_delegate_edit_test_resume",
+      "time_s": 8.444,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_context_window.WindowTests",
+      "name": "test_advance_keeps_groups_and_pinned_messages",
+      "time_s": 0.001,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_context_window.WindowTests",
+      "name": "test_ledger_names_what_was_cut",
+      "time_s": 0.001,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_context_window.WindowTests",
+      "name": "test_prefix_cache_cost_beats_per_turn_sliding",
+      "time_s": 0.084,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_context_window.WindowTests",
+      "name": "test_start_never_moves_back_and_is_stable_until_over_budget",
+      "time_s": 0.001,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_context_window.WindowTests",
+      "name": "test_under_budget_keeps_everything",
+      "time_s": 0.0,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_core_runtime.CoreRuntimeTests",
+      "name": "test_compaction_spilled_retrieval_and_instructions",
+      "time_s": 0.028,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_core_runtime.CoreRuntimeTests",
+      "name": "test_llm_retries_fallback_and_structured_output",
+      "time_s": 2.04,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_core_runtime.CoreRuntimeTests",
+      "name": "test_repair_malformed_tool_arguments",
+      "time_s": 0.029,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_core_runtime.CoreRuntimeTests",
+      "name": "test_request_router_and_loop_detector",
+      "time_s": 0.027,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_core_runtime.CoreRuntimeTests",
+      "name": "test_specialized_roles_and_graph_notes_compaction",
+      "time_s": 0.059,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_core_runtime.CoreRuntimeTests",
+      "name": "test_transient_error_classification",
+      "time_s": 0.025,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_daemon_scheduler.DaemonSchedulerWebVoiceTests",
+      "name": "test_daemon_tick_executes_scheduled_and_watched_events",
+      "time_s": 0.207,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_daemon_scheduler.DaemonSchedulerWebVoiceTests",
+      "name": "test_durable_task_dependencies_leases_and_reconciliation",
+      "time_s": 0.045,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_daemon_scheduler.DaemonSchedulerWebVoiceTests",
+      "name": "test_remote_device_manager_http",
+      "time_s": 0.594,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_daemon_scheduler.DaemonSchedulerWebVoiceTests",
+      "name": "test_resource_manager_and_artifact_quota",
+      "time_s": 0.124,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_daemon_scheduler.DaemonSchedulerWebVoiceTests",
+      "name": "test_scheduler_cron_missed_policies_and_persistence",
+      "time_s": 0.046,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_daemon_scheduler.DaemonSchedulerWebVoiceTests",
+      "name": "test_voice_pipeline_vad_wakeword_stt_tts",
+      "time_s": 0.041,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_daemon_scheduler.DaemonSchedulerWebVoiceTests",
+      "name": "test_web_dashboard_api_and_webhook",
+      "time_s": 0.09,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_desktop.DesktopTests",
+      "name": "test_ambiguous_dispatch_keeps_its_status",
+      "time_s": 0.003,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_desktop.DesktopTests",
+      "name": "test_failed_action_needs_a_new_observation",
+      "time_s": 0.001,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_desktop.DesktopTests",
+      "name": "test_focus_change_blocks_action",
+      "time_s": 0.001,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_desktop.DesktopTests",
+      "name": "test_screenshot_handle_mapping_and_invalidation",
+      "time_s": 0.002,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_desktop.DesktopTests",
+      "name": "test_screenshot_is_encoded_only_for_the_current_tool_batch",
+      "time_s": 0.001,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_desktop.DesktopTests",
+      "name": "test_success_verifies_unicode_and_consumes_old_ids",
+      "time_s": 0.001,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_desktop.DesktopTests",
+      "name": "test_wait_uses_accessible_text",
+      "time_s": 0.001,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_desktop_linux.LinuxDesktopTests",
+      "name": "test_blocks_an_element_that_changed_name",
+      "time_s": 0.001,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_desktop_linux.LinuxDesktopTests",
+      "name": "test_lists_and_focuses_windows_then_rejects_old_element",
+      "time_s": 0.001,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_desktop_linux.LinuxDesktopTests",
+      "name": "test_native_click_verifies_toggle_and_collapse",
+      "time_s": 0.001,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_desktop_linux.LinuxDesktopTests",
+      "name": "test_reads_foreground_tree_and_protects_password",
+      "time_s": 0.001,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_desktop_linux.LinuxDesktopTests",
+      "name": "test_replaces_text_via_atspi_and_verifies_an_unnamed_entry",
+      "time_s": 0.001,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_desktop_linux.LinuxDesktopTests",
+      "name": "test_reports_wayland_fallback_limit",
+      "time_s": 0.045,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_desktop_linux.LinuxDesktopTests",
+      "name": "test_selects_through_the_parent_selection_interface",
+      "time_s": 0.001,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_desktop_linux.LinuxDesktopTests",
+      "name": "test_x11_click_checks_active_process_and_window_under_pointer",
+      "time_s": 0.002,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_desktop_linux_real_gui.RealLinuxGuiTests",
+      "name": "test_desktop_worker_mousepad_edit_menu_save_and_verify_disk",
+      "time_s": 3.24,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_graph_window.GraphWindowTests",
+      "name": "test_long_run_keeps_valid_views_and_a_ledger",
+      "time_s": 0.216,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_harness.HarnessTests",
+      "name": "test_batch_barriers_and_dispatch",
+      "time_s": 0.04,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_harness.HarnessTests",
+      "name": "test_environment_and_workspace",
+      "time_s": 0.006,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_harness.HarnessTests",
+      "name": "test_exchanges_stay_together",
+      "time_s": 0.004,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_harness.HarnessTests",
+      "name": "test_interrupted_provider_resumes_pending_node",
+      "time_s": 0.139,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_harness.HarnessTests",
+      "name": "test_long_graph_pause_resume",
+      "time_s": 1.005,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_harness.HarnessTests",
+      "name": "test_repository_search",
+      "time_s": 0.013,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_memory_eval.MemoryEvaluationTests",
+      "name": "test_10000_memory_retrieval_latency_target",
+      "time_s": 0.177,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_memory_eval.MemoryEvaluationTests",
+      "name": "test_105_case_retrieval_precision_and_recall",
+      "time_s": 3.381,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_memory_eval.MemoryEvaluationTests",
+      "name": "test_contradiction_supersession_persistence_and_forgetting",
+      "time_s": 0.037,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_memory_realistic_eval.RealisticMemoryEvalTests",
+      "name": "test_160_case_realistic_split_and_mode_comparison",
+      "time_s": 4.59,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_memory_realistic_eval.RealisticMemoryEvalTests",
+      "name": "test_auto_extraction_and_prospective_dedup",
+      "time_s": 0.034,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_research.ResearchTests",
+      "name": "test_best_chunks_prefers_relevant_text",
+      "time_s": 0.003,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_research.ResearchTests",
+      "name": "test_empty_model_output_falls_back_and_is_counted",
+      "time_s": 0.007,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_research.ResearchTests",
+      "name": "test_end_to_end_keeps_only_verified_claims",
+      "time_s": 0.006,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_research.ResearchTests",
+      "name": "test_followup_round_runs_when_model_asks",
+      "time_s": 0.007,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_research.ResearchTests",
+      "name": "test_llm_exception_does_not_crash",
+      "time_s": 0.007,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_research.ResearchTests",
+      "name": "test_parse_json_list",
+      "time_s": 0.003,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_research.ResearchTests",
+      "name": "test_search_and_fetch_failures_are_survivable",
+      "time_s": 0.006,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_research.ResearchTests",
+      "name": "test_slow_planner_respects_deadline",
+      "time_s": 0.055,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_research.ResearchTests",
+      "name": "test_summary_is_short_and_points_to_the_rest",
+      "time_s": 0.002,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_research.ResearchTests",
+      "name": "test_time_limit_is_reported_not_hung",
+      "time_s": 0.003,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_terminal_and_sysinfo.TerminalAndSysinfoTests",
+      "name": "test_background_job_tail_reconcile_and_kill",
+      "time_s": 0.706,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_terminal_and_sysinfo.TerminalAndSysinfoTests",
+      "name": "test_basic_concurrent_commands_and_cwd",
+      "time_s": 0.044,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_terminal_and_sysinfo.TerminalAndSysinfoTests",
+      "name": "test_persistent_pty_session_keeps_env_and_cwd",
+      "time_s": 0.742,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_terminal_and_sysinfo.TerminalAndSysinfoTests",
+      "name": "test_system_inspect_and_display_detection",
+      "time_s": 0.876,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_terminal_and_sysinfo.TerminalAndSysinfoTests",
+      "name": "test_timeout_kills_process_tree",
+      "time_s": 1.492,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_tool_output.ToolOutputTests",
+      "name": "test_big_read_stops_on_a_line_and_says_where_to_resume",
+      "time_s": 0.013,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_tool_output.ToolOutputTests",
+      "name": "test_oversize_output_is_saved_and_pointed_to",
+      "time_s": 0.006,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_tool_output.ToolOutputTests",
+      "name": "test_reused_call_id_keeps_both_outputs",
+      "time_s": 0.005,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_tool_output.ToolOutputTests",
+      "name": "test_single_huge_line_is_cut_and_flagged",
+      "time_s": 0.005,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_tool_output.ToolOutputTests",
+      "name": "test_small_output_and_read_file_pass_through",
+      "time_s": 0.003,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_tool_output.ToolOutputTests",
+      "name": "test_small_read_unchanged",
+      "time_s": 0.008,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_tool_output.ToolOutputTests",
+      "name": "test_terminal_keeps_head_and_exit_code",
+      "time_s": 0.005,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_tools_lifecycle.ToolLifecycleTests",
+      "name": "test_mcp_real_stdio_connect_and_failure_isolation",
+      "time_s": 1.401,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_tools_lifecycle.ToolLifecycleTests",
+      "name": "test_meta_tool_tests_versioning_and_rollback",
+      "time_s": 3.026,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_tools_lifecycle.ToolLifecycleTests",
+      "name": "test_plugin_reload",
+      "time_s": 0.029,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_tools_lifecycle.ToolLifecycleTests",
+      "name": "test_registry_metadata_discovery_and_activation",
+      "time_s": 0.035,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_tools_lifecycle.ToolLifecycleTests",
+      "name": "test_self_improver_staging_and_rollback",
+      "time_s": 1.606,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_tools_lifecycle.ToolLifecycleTests",
+      "name": "test_skill_library_metrics_and_candidate_updates",
+      "time_s": 0.033,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_v03_p0_correctness.V03P0CorrectnessTests",
+      "name": "test_11_mandatory_p0_verification_failure_cases",
+      "time_s": 0.028,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_v03_p0_correctness.V03P0CorrectnessTests",
+      "name": "test_atomic_scheduling_and_fencing_and_reconciliation",
+      "time_s": 0.028,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_v03_p0_correctness.V03P0CorrectnessTests",
+      "name": "test_concurrent_task_context_isolation",
+      "time_s": 0.067,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_v03_p0_correctness.V03P0CorrectnessTests",
+      "name": "test_executable_dag_parallel_conditional_cycles_and_revision",
+      "time_s": 0.06,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_v03_p0_correctness.V03P0CorrectnessTests",
+      "name": "test_real_end_to_end_cancellation_and_event_to_objective",
+      "time_s": 0.194,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_v03_subsystems.V03SubsystemsTests",
+      "name": "test_backup_restore_remote_routing_nl_control_and_dashboard",
+      "time_s": 0.585,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_v03_subsystems.V03SubsystemsTests",
+      "name": "test_circuit_breaker_and_arm64_elf_detection",
+      "time_s": 0.171,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_v03_subsystems.V03SubsystemsTests",
+      "name": "test_desktop_worker_ipc_roundtrip",
+      "time_s": 3.335,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_v03_subsystems.V03SubsystemsTests",
+      "name": "test_executable_skill_reduces_llm_calls",
+      "time_s": 0.046,
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "classname": "tests.test_v03_subsystems.V03SubsystemsTests",
+      "name": "test_terminal_100mib_bounded_memory_huge_line_and_pid_reuse",
+      "time_s": 1.553,
+      "status": "passed",
+      "message": ""
+    }
+  ]
+}

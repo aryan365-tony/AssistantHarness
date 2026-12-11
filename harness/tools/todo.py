@@ -26,10 +26,14 @@ def _save(state_file, data):
     temp.write_text(json.dumps(data, indent=2))
     temp.replace(state_file)
 
+from ..ctx import get_active_task_ctx
+
+
 def make_todo_tool(ctx):
 
     async def manage_todo(action: str, task=None, id=None, status=None, notes=None) -> str:
-        state_file = ctx.config.STATE_FILE
+        tctx = get_active_task_ctx()
+        state_file = (tctx.state_file if tctx and tctx.state_file is not None else ctx.config.STATE_FILE)
         data = _load(state_file)
         todos = data.get("todos", [])
         action = (action or "").lower()

@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "echo_server": {
+      "command": "python3",
+      "args": [
+        "mcp_servers/echo_server.py"
+      ]
+    },
+    "github": {
+      "command": "bin/github-mcp-server",
+      "args": [
+        "stdio",
+        "--read-only",
+        "--toolsets=repos,issues,users,git"
+      ]
+    }
+  }
+}

@@ -1,0 +1,1352 @@
+{
+  "project_version": "0.3.0",
+  "commit_hash": "5e56081",
+  "audit_timestamp_utc": "2026-12-11T11:09:48Z",
+  "environment": {
+    "os": "Linux-6.18.33.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "architecture": "x86_64",
+    "hardware": "8 vCPU, 15993 MiB RAM (WSL2)",
+    "python_version": "3.12.3",
+    "display_server": "DISPLAY=:0 WAYLAND_DISPLAY=wayland-0",
+    "physical_raspberry_pi": false,
+    "live_llm_endpoint_tested": true
+  },
+  "baseline_tests_v02": {
+    "passed": 76,
+    "failed": 0,
+    "skipped": 0,
+    "duration_s": 35.32
+  },
+  "final_tests_v03": {
+    "total": 89,
+    "passed": 89,
+    "failed": 0,
+    "skipped": 0,
+    "duration_s": 58.878
+  },
+  "deterministic_benchmark": {
+    "total": 53,
+    "passed": 53,
+    "failed": 0,
+    "pass_rate": 1.0,
+    "total_duration_s": 15.82,
+    "note": "Benchmarks run locally with deterministic real subsystems + scripted local OpenAI-compatible SSE server for repeatability."
+  },
+  "live_llm_benchmark": {
+    "primary_passed": 40,
+    "primary_total": 40,
+    "primary_pass_rate": 1.0,
+    "total_runs_including_repeats": 46
+  },
+  "reliability_and_soak": {
+    "faults_passed": "6/6",
+    "daemon_soak": {
+      "duration_s": 60.01,
+      "scheduled_tasks_executed": 5,
+      "cpu_pct_system": 0.031,
+      "rss_start_mib": 83.0,
+      "rss_end_mib": 83.24,
+      "rss_peak_mib": 83.24,
+      "rss_samples": [
+        {
+          "t_s": 0.0,
+          "rss_mib": 83.0
+        },
+        {
+          "t_s": 15.0,
+          "rss_mib": 83.19
+        },
+        {
+          "t_s": 30.0,
+          "rss_mib": 83.22
+        },
+        {
+          "t_s": 45.0,
+          "rss_mib": 83.24
+        },
+        {
+          "t_s": 60.0,
+          "rss_mib": 83.24
+        }
+      ],
+      "db_tasks_completed": 5
+    }
+  },
+  "criteria": [
+    {
+      "id": "A1",
+      "category": "core_architecture",
+      "criterion": "Adaptive planning and objective execution",
+      "implementation_status": "implemented",
+      "source_files": [
+        "harness/orchestrator.py",
+        "harness/graph.py"
+      ],
+      "symbols": [
+        "classify_request",
+        "PlanStep",
+        "build_graph"
+      ],
+      "tests": [
+        "tests/test_core_runtime.py",
+        "tests/test_graph_window.py",
+        "tests/test_cli.py"
+      ],
+      "executed_commands": [
+        ".venv/bin/pytest tests -v",
+        ".venv/bin/python -m benchmarks.suite"
+      ],
+      "actual_results": [
+        "89/89 tests passed",
+        "53/53 benchmarks passed"
+      ],
+      "verification_level": "integration_with_local_llm_and_live_smoke",
+      "metrics": {},
+      "limitations": [
+        "53-case benchmark used deterministic local SSE LLM for repeatability; 1 live cloud LLM task verified"
+      ],
+      "reproduction_steps": [
+        ".venv/bin/pytest tests -v",
+        ".venv/bin/python -m benchmarks.suite"
+      ]
+    },
+    {
+      "id": "A2",
+      "category": "core_architecture",
+      "criterion": "Multi-agent coordination",
+      "implementation_status": "implemented",
+      "source_files": [
+        "harness/agents.py"
+      ],
+      "symbols": [
+        "AGENT_ROLES",
+        "make_spawn_agent_tool",
+        "execute_tool_calls",
+        "run_sub_agent"
+      ],
+      "tests": [
+        "tests/test_core_runtime.py",
+        "tests/test_harness.py",
+        "tests/test_cli.py"
+      ],
+      "executed_commands": [
+        ".venv/bin/pytest tests -v"
+      ],
+      "actual_results": [
+        "12 specialized roles + explorer/researcher/reviewer parallel batching + desktop/file locks passed"
+      ],
+      "verification_level": "integration_with_mock_llm",
+      "metrics": {
+        "roles_count": 12
+      },
+      "limitations": [
+        "Parallel coder git-worktree isolation not automatically created per spawn"
+      ],
+      "reproduction_steps": [
+        ".venv/bin/pytest tests -v"
+      ]
+    },
+    {
+      "id": "A3",
+      "category": "core_architecture",
+      "criterion": "Advanced context management",
+      "implementation_status": "implemented",
+      "source_files": [
+        "harness/context.py",
+        "harness/graph.py",
+        "harness/state.py"
+      ],
+      "symbols": [
+        "plan_window",
+        "build_ledger",
+        "compact_dropped_history",
+        "retrieve_spilled_section",
+        "estimate_tokens"
+      ],
+      "tests": [
+        "tests/test_context_window.py",
+        "tests/test_graph_window.py",
+        "tests/test_core_runtime.py",
+        "tests/test_tool_output.py"
+      ],
+      "executed_commands": [
+        ".venv/bin/pytest tests -v"
+      ],
+      "actual_results": [
+        "Prefix-cache window, ledger, working notes compaction, spilled section retrieval all passed"
+      ],
+      "verification_level": "unit_and_integration",
+      "metrics": {},
+      "limitations": [],
+      "reproduction_steps": [
+        ".venv/bin/pytest tests -v"
+      ]
+    },
+    {
+      "id": "A4",
+      "category": "core_architecture",
+      "criterion": "Provider reliability and compatibility",
+      "implementation_status": "implemented",
+      "source_files": [
+        "harness/llm.py",
+        "harness/config.py"
+      ],
+      "symbols": [
+        "LLMClient",
+        "ProviderCapabilities",
+        "is_transient_error",
+        "repair_tool_call_arguments",
+        "EndpointStats"
+      ],
+      "tests": [
+        "tests/test_core_runtime.py",
+        "tests/test_cli.py"
+      ],
+      "executed_commands": [
+        ".venv/bin/pytest tests -v",
+        ".venv/bin/python -m harness doctor"
+      ],
+      "actual_results": [
+        "Retries, fallback failover, malformed JSON repair, structured_chat repair passed; live /models 200 OK in 651.8ms"
+      ],
+      "verification_level": "integration_and_live_endpoint_tested",
+      "metrics": {},
+      "limitations": [],
+      "reproduction_steps": [
+        ".venv/bin/pytest tests -v",
+        ".venv/bin/python -m harness doctor"
+      ]
+    },
+    {
+      "id": "A5",
+      "category": "core_architecture",
+      "criterion": "Verified execution and failure recovery",
+      "implementation_status": "implemented",
+      "source_files": [
+        "harness/orchestrator.py",
+        "harness/graph.py",
+        "harness/daemon.py"
+      ],
+      "symbols": [
+        "LoopDetector",
+        "verify_completion",
+        "TaskQueue.reconcile_incomplete_executions"
+      ],
+      "tests": [
+        "tests/test_core_runtime.py",
+        "tests/test_harness.py",
+        "tests/test_daemon_scheduler.py"
+      ],
+      "executed_commands": [
+        ".venv/bin/pytest tests -v"
+      ],
+      "actual_results": [
+        "LoopDetector, evidence verification, and provider interruption checkpoint resume passed"
+      ],
+      "verification_level": "unit_and_integration",
+      "metrics": {},
+      "limitations": [],
+      "reproduction_steps": [
+        ".venv/bin/pytest tests -v"
+      ]
+    },
+    {
+      "id": "B1",
+      "category": "tool_extensibility",
+      "criterion": "Unified capability and tool registry",
+      "implementation_status": "implemented",
+      "source_files": [
+        "harness/tools/registry.py"
+      ],
+      "symbols": [
+        "ToolMetadata",
+        "ToolResultEnvelope",
+        "ToolRegistry",
+        "make_discovery_tools"
+      ],
+      "tests": [
+        "tests/test_tools_lifecycle.py",
+        "tests/test_harness.py"
+      ],
+      "executed_commands": [
+        ".venv/bin/pytest tests -v"
+      ],
+      "actual_results": [
+        "Metadata, category search, and deferred tool activation passed"
+      ],
+      "verification_level": "unit_tested",
+      "metrics": {},
+      "limitations": [],
+      "reproduction_steps": [
+        ".venv/bin/pytest tests -v"
+      ]
+    },
+    {
+      "id": "B2",
+      "category": "tool_extensibility",
+      "criterion": "Dynamic tool creation and testing",
+      "implementation_status": "implemented",
+      "source_files": [
+        "harness/tools/meta_tool.py"
+      ],
+      "symbols": [
+        "make_meta_tool",
+        "_run_tool_tests",
+        "_check_dependencies"
+      ],
+      "tests": [
+        "tests/test_tools_lifecycle.py"
+      ],
+      "executed_commands": [
+        ".venv/bin/pytest tests -v",
+        ".venv/bin/python -m benchmarks.suite"
+      ],
+      "actual_results": [
+        "Failing tests & missing deps block registration; passing pytest tests activate tool"
+      ],
+      "verification_level": "integration_tested",
+      "metrics": {},
+      "limitations": [],
+      "reproduction_steps": [
+        ".venv/bin/pytest tests -v",
+        ".venv/bin/python -m benchmarks.suite"
+      ]
+    },
+    {
+      "id": "B3",
+      "category": "tool_extensibility",
+      "criterion": "Tool lifecycle and version management",
+      "implementation_status": "implemented",
+      "source_files": [
+        "harness/tools/meta_tool.py",
+        "harness/db.py"
+      ],
+      "symbols": [
+        "make_manage_tool_lifecycle"
+      ],
+      "tests": [
+        "tests/test_tools_lifecycle.py"
+      ],
+      "executed_commands": [
+        ".venv/bin/pytest tests -v"
+      ],
+      "actual_results": [
+        "v1 -> v2 upgrade and rollback to v1 verified"
+      ],
+      "verification_level": "integration_tested",
+      "metrics": {},
+      "limitations": [],
+      "reproduction_steps": [
+        ".venv/bin/pytest tests -v"
+      ]
+    },
+    {
+      "id": "B4",
+      "category": "tool_extensibility",
+      "criterion": "MCP and plugin integration",
+      "implementation_status": "implemented",
+      "source_files": [
+        "harness/mcp_client.py",
+        "harness/plugins.py"
+      ],
+      "symbols": [
+        "MCPManager",
+        "load_plugins",
+        "reload_plugins"
+      ],
+      "tests": [
+        "tests/test_tools_lifecycle.py"
+      ],
+      "executed_commands": [
+        ".venv/bin/pytest tests -v"
+      ],
+      "actual_results": [
+        "Real stdio echo_server MCP connect/reconnect + broken server isolation + plugin hot-reload passed"
+      ],
+      "verification_level": "integration_with_real_mcp",
+      "metrics": {},
+      "limitations": [],
+      "reproduction_steps": [
+        ".venv/bin/pytest tests -v"
+      ]
+    },
+    {
+      "id": "B5",
+      "category": "tool_extensibility",
+      "criterion": "Persistent reusable skill ecosystem",
+      "implementation_status": "implemented",
+      "source_files": [
+        "harness/skills.py"
+      ],
+      "symbols": [
+        "SkillLibrary",
+        "make_skill_tools",
+        "skills_context"
+      ],
+      "tests": [
+        "tests/test_tools_lifecycle.py"
+      ],
+      "executed_commands": [
+        ".venv/bin/pytest tests -v"
+      ],
+      "actual_results": [
+        "Skill metrics tracking & non-destructive candidate SKILL.candidate.md saving passed"
+      ],
+      "verification_level": "unit_tested",
+      "metrics": {},
+      "limitations": [],
+      "reproduction_steps": [
+        ".venv/bin/pytest tests -v"
+      ]
+    },
+    {
+      "id": "C1",
+      "category": "linux_terminal",
+      "criterion": "General command execution",
+      "implementation_status": "implemented",
+      "source_files": [
+        "harness/tools/terminal.py",
+        "harness/tools/sysinfo.py"
+      ],
+      "symbols": [
+        "TerminalManager.run",
+        "inspect_system"
+      ],
+      "tests": [
+        "tests/test_terminal_and_sysinfo.py",
+        "tests/test_tool_output.py"
+      ],
+      "executed_commands": [
+        ".venv/bin/pytest tests -v"
+      ],
+      "actual_results": [
+        "Real bash execution & host inspection passed"
+      ],
+      "verification_level": "integration_real_linux",
+      "metrics": {},
+      "limitations": [],
+      "reproduction_steps": [
+        ".venv/bin/pytest tests -v"
+      ]
+    },
+    {
+      "id": "C2",
+      "category": "linux_terminal",
+      "criterion": "Persistent and interactive terminal sessions",
+      "implementation_status": "implemented",
+      "source_files": [
+        "harness/tools/terminal.py"
+      ],
+      "symbols": [
+        "PTYSession",
+        "TerminalManager.create_session"
+      ],
+      "tests": [
+        "tests/test_terminal_and_sysinfo.py"
+      ],
+      "executed_commands": [
+        ".venv/bin/pytest tests -v"
+      ],
+      "actual_results": [
+        "Real POSIX PTY session preserved env vars across sends"
+      ],
+      "verification_level": "integration_real_linux",
+      "metrics": {},
+      "limitations": [],
+      "reproduction_steps": [
+        ".venv/bin/pytest tests -v"
+      ]
+    },
+    {
+      "id": "C3",
+      "category": "linux_terminal",
+      "criterion": "Streaming and large-output handling",
+      "implementation_status": "implemented",
+      "source_files": [
+        "harness/tools/terminal.py",
+        "harness/agents.py",
+        "harness/tools/filesystem.py"
+      ],
+      "symbols": [
+        "TerminalManager.run",
+        "_spill",
+        "retrieve_spilled_section"
+      ],
+      "tests": [
+        "tests/test_tool_output.py",
+        "tests/test_core_runtime.py"
+      ],
+      "executed_commands": [
+        ".venv/bin/pytest tests -v"
+      ],
+      "actual_results": [
+        "Streaming line drain + head/tail bounded output + disk spill retrieval passed"
+      ],
+      "verification_level": "unit_and_integration",
+      "metrics": {},
+      "limitations": [],
+      "reproduction_steps": [
+        ".venv/bin/pytest tests -v"
+      ]
+    },
+    {
+      "id": "C4",
+      "category": "linux_terminal",
+      "criterion": "Background processes, cancellation and cleanup",
+      "implementation_status": "implemented",
+      "source_files": [
+        "harness/tools/terminal.py"
+      ],
+      "symbols": [
+        "start_background_job",
+        "kill_job",
+        "_kill_process_tree"
+      ],
+      "tests": [
+        "tests/test_terminal_and_sysinfo.py"
+      ],
+      "executed_commands": [
+        ".venv/bin/pytest tests -v"
+      ],
+      "actual_results": [
+        "Child process tree killed on 1s timeout; background job tailed & killed"
+      ],
+      "verification_level": "integration_real_linux",
+      "metrics": {},
+      "limitations": [],
+      "reproduction_steps": [
+        ".venv/bin/pytest tests -v"
+      ]
+    },
+    {
+      "id": "C5",
+      "category": "linux_terminal",
+      "criterion": "Reliable concurrent operation and recovery",
+      "implementation_status": "implemented",
+      "source_files": [
+        "harness/tools/terminal.py"
+      ],
+      "symbols": [
+        "TerminalManager.reconcile_jobs"
+      ],
+      "tests": [
+        "tests/test_terminal_and_sysinfo.py"
+      ],
+      "executed_commands": [
+        ".venv/bin/pytest tests -v"
+      ],
+      "actual_results": [
+        "Concurrent async terminal calls & post-restart job reconciliation passed"
+      ],
+      "verification_level": "integration_real_linux",
+      "metrics": {},
+      "limitations": [],
+      "reproduction_steps": [
+        ".venv/bin/pytest tests -v"
+      ]
+    },
+    {
+      "id": "D1",
+      "category": "linux_desktop",
+      "criterion": "Accessibility-based perception and interaction",
+      "implementation_status": "implemented",
+      "source_files": [
+        "harness/desktop_worker.py",
+        "harness/tools/desktop.py",
+        "harness/tools/desktop_linux.py",
+        "harness/tools/desktop_tools.py"
+      ],
+      "symbols": [
+        "DesktopWorkerServer",
+        "DesktopWorkerClient",
+        "DesktopSession",
+        "LinuxDesktop"
+      ],
+      "tests": [
+        "tests/test_desktop.py",
+        "tests/test_desktop_linux.py",
+        "tests/test_desktop_linux_real_gui.py"
+      ],
+      "executed_commands": [
+        ".venv/bin/pytest tests -v"
+      ],
+      "actual_results": [
+        "Mocked AT-SPI + real GTK Mousepad AT-SPI edit/save + live LLM GUI control passed"
+      ],
+      "verification_level": "real_gui_xwayland_and_unit",
+      "metrics": {
+        "atspi_mock_action_ms": 0.1
+      },
+      "limitations": [
+        "Tested on WSLg XWayland/X11; physical XFCE Raspberry Pi desktop pending"
+      ],
+      "reproduction_steps": [
+        ".venv/bin/pytest tests -v"
+      ]
+    },
+    {
+      "id": "D2",
+      "category": "linux_desktop",
+      "criterion": "Visual computer-use fallback",
+      "implementation_status": "implemented",
+      "source_files": [
+        "harness/tools/desktop.py",
+        "harness/tools/desktop_linux.py"
+      ],
+      "symbols": [
+        "DesktopSession.screenshot",
+        "_annotate_som"
+      ],
+      "tests": [
+        "tests/test_desktop.py",
+        "tests/test_desktop_linux.py"
+      ],
+      "executed_commands": [
+        ".venv/bin/pytest tests -v"
+      ],
+      "actual_results": [
+        "Screenshot handle mapping, SoM/OCR hooks, and text-only endpoint gating implemented; ImageGrab mock-tested"
+      ],
+      "verification_level": "unit_mocked",
+      "metrics": {},
+      "limitations": [
+        "Live OCR & X11 screenshot capture not exercised against a live X11 window"
+      ],
+      "reproduction_steps": [
+        ".venv/bin/pytest tests -v"
+      ]
+    },
+    {
+      "id": "D3",
+      "category": "linux_desktop",
+      "criterion": "X11, Wayland and headless capability coverage",
+      "implementation_status": "implemented",
+      "source_files": [
+        "harness/tools/sysinfo.py",
+        "harness/tools/desktop_linux.py"
+      ],
+      "symbols": [
+        "detect_display_environment",
+        "LinuxDesktop.screenshot"
+      ],
+      "tests": [
+        "tests/test_desktop_linux.py",
+        "tests/test_terminal_and_sysinfo.py"
+      ],
+      "executed_commands": [
+        ".venv/bin/pytest tests -v"
+      ],
+      "actual_results": [
+        "Display server detection, Wayland fallback limits, and headless daemon operation verified"
+      ],
+      "verification_level": "unit_and_host_detection",
+      "metrics": {},
+      "limitations": [
+        "Wayland synthetic pointer/key input requires external portal/ydotool not implemented here"
+      ],
+      "reproduction_steps": [
+        ".venv/bin/pytest tests -v"
+      ]
+    },
+    {
+      "id": "D4",
+      "category": "linux_desktop",
+      "criterion": "Browser and application interaction",
+      "implementation_status": "implemented",
+      "source_files": [
+        "harness/tools/browser.py"
+      ],
+      "symbols": [
+        "BrowserManager",
+        "make_browser_tools"
+      ],
+      "tests": [
+        "tests/test_browser_real.py"
+      ],
+      "executed_commands": [
+        ".venv/bin/pytest tests -v",
+        ".venv/bin/python -m benchmarks.suite"
+      ],
+      "actual_results": [
+        "Real headless Chromium passed navigation, DOM inspect, form submit, upload, download, tabs, JS eval, screenshot"
+      ],
+      "verification_level": "integration_real_chromium",
+      "metrics": {},
+      "limitations": [],
+      "reproduction_steps": [
+        ".venv/bin/pytest tests -v",
+        ".venv/bin/python -m benchmarks.suite"
+      ]
+    },
+    {
+      "id": "D5",
+      "category": "linux_desktop",
+      "criterion": "Real-world verified desktop-task reliability",
+      "implementation_status": "implemented",
+      "source_files": [
+        "harness/desktop_worker.py",
+        "harness/tools/desktop.py",
+        "harness/tools/browser.py"
+      ],
+      "symbols": [
+        "DesktopSession._verify",
+        "BrowserManager",
+        "DesktopWorkerClient"
+      ],
+      "tests": [
+        "tests/test_browser_real.py",
+        "tests/test_desktop_linux_real_gui.py"
+      ],
+      "executed_commands": [
+        ".venv/bin/pytest tests -v"
+      ],
+      "actual_results": [
+        "Real Chromium (3/3 live LLM) and real Mousepad AT-SPI (2/2 live LLM + pytest GUI) passed"
+      ],
+      "verification_level": "real_chromium_and_real_gtk_xwayland",
+      "metrics": {},
+      "limitations": [],
+      "reproduction_steps": [
+        ".venv/bin/pytest tests -v"
+      ]
+    },
+    {
+      "id": "E1",
+      "category": "raspberry_pi",
+      "criterion": "Native ARM64 installation",
+      "implementation_status": "implemented",
+      "source_files": [
+        "scripts/install_pi_arm64.sh",
+        "setup.sh",
+        "pyproject.toml"
+      ],
+      "symbols": [
+        "install_pi_arm64.sh"
+      ],
+      "tests": [],
+      "executed_commands": [
+        "bash -n scripts/install_pi_arm64.sh setup.sh"
+      ],
+      "actual_results": [
+        "Installer scripts syntax-valid; ARM64 deps audited"
+      ],
+      "verification_level": "implemented_not_run_on_arm64",
+      "metrics": {},
+      "limitations": [
+        "Executed on x86_64 host; clean Ubuntu ARM64 run pending physical Pi or ARM64 VM",
+        "bin/github-mcp-server is x86-64 ELF"
+      ],
+      "reproduction_steps": [
+        "bash -n scripts/install_pi_arm64.sh setup.sh"
+      ]
+    },
+    {
+      "id": "E2",
+      "category": "raspberry_pi",
+      "criterion": "Memory and CPU efficiency",
+      "implementation_status": "implemented",
+      "source_files": [
+        "harness/resources.py",
+        "harness/config.py"
+      ],
+      "symbols": [
+        "ResourceManager",
+        "DEPLOYMENT_PROFILES"
+      ],
+      "tests": [
+        "tests/test_daemon_scheduler.py"
+      ],
+      "executed_commands": [
+        ".venv/bin/python -m benchmarks.perf_eval"
+      ],
+      "actual_results": [
+        "Host idle RSS=62.93 MiB, idle CPU=0.07%"
+      ],
+      "verification_level": "measured_on_x86_64",
+      "metrics": {
+        "idle_rss_mib": 62.93,
+        "idle_cpu_pct": 0.07
+      },
+      "limitations": [
+        "Physical Raspberry Pi 4 measurements pending"
+      ],
+      "reproduction_steps": [
+        ".venv/bin/python -m benchmarks.perf_eval"
+      ]
+    },
+    {
+      "id": "E3",
+      "category": "raspberry_pi",
+      "criterion": "Resource-aware execution",
+      "implementation_status": "implemented",
+      "source_files": [
+        "harness/resources.py",
+        "harness/tools/browser.py"
+      ],
+      "symbols": [
+        "ResourceManager.recommended_concurrency",
+        "prune_artifacts",
+        "BrowserManager.close_if_idle"
+      ],
+      "tests": [
+        "tests/test_daemon_scheduler.py"
+      ],
+      "executed_commands": [
+        ".venv/bin/pytest tests -v"
+      ],
+      "actual_results": [
+        "Dynamic concurrency throttling, artifact quota pruning, and browser idle close verified"
+      ],
+      "verification_level": "unit_tested",
+      "metrics": {},
+      "limitations": [],
+      "reproduction_steps": [
+        ".venv/bin/pytest tests -v"
+      ]
+    },
+    {
+      "id": "E4",
+      "category": "raspberry_pi",
+      "criterion": "Service lifecycle and reboot recovery",
+      "implementation_status": "implemented",
+      "source_files": [
+        "deploy/systemd/jarvis-daemon.service",
+        "deploy/systemd/jarvis-desktop.service",
+        "harness/daemon.py"
+      ],
+      "symbols": [
+        "JarvisDaemon.boot_recover",
+        "TaskQueue.recover_expired_leases"
+      ],
+      "tests": [
+        "tests/test_daemon_scheduler.py"
+      ],
+      "executed_commands": [
+        ".venv/bin/pytest tests -v"
+      ],
+      "actual_results": [
+        "Expired lease recovery & incomplete execution reconciliation verified; systemd unit files written"
+      ],
+      "verification_level": "unit_tested_systemd_pending",
+      "metrics": {},
+      "limitations": [
+        "Systemd reboot recovery not tested under live systemd boot"
+      ],
+      "reproduction_steps": [
+        ".venv/bin/pytest tests -v"
+      ]
+    },
+    {
+      "id": "E5",
+      "category": "raspberry_pi",
+      "criterion": "Physical Raspberry Pi performance and sustained-operation evidence",
+      "implementation_status": "partial",
+      "source_files": [
+        "benchmarks/perf_eval.py"
+      ],
+      "symbols": [
+        "measure_performance"
+      ],
+      "tests": [
+        "benchmarks/perf_eval.py"
+      ],
+      "executed_commands": [
+        ".venv/bin/python -m benchmarks.perf_eval"
+      ],
+      "actual_results": [
+        "Host benchmarks measured; physical Pi & 24h/72h soak tests pending"
+      ],
+      "verification_level": "pending_physical_hardware",
+      "metrics": {
+        "physical_pi_idle_ram_mib": null,
+        "physical_pi_24h_soak": null
+      },
+      "limitations": [
+        "Requires physical Raspberry Pi 4 and 24h/72h execution window"
+      ],
+      "reproduction_steps": [
+        ".venv/bin/python -m benchmarks.perf_eval"
+      ]
+    },
+    {
+      "id": "F1",
+      "category": "persistent_memory",
+      "criterion": "Complete memory categories and persistence",
+      "implementation_status": "implemented",
+      "source_files": [
+        "harness/memory.py",
+        "harness/db.py"
+      ],
+      "symbols": [
+        "MEMORY_CATEGORIES",
+        "MemoryStore.remember"
+      ],
+      "tests": [
+        "tests/test_memory_eval.py"
+      ],
+      "executed_commands": [
+        ".venv/bin/pytest tests -v"
+      ],
+      "actual_results": [
+        "All 6 categories + global/project/task scopes persisted in SQLite WAL + FTS5"
+      ],
+      "verification_level": "integration_tested",
+      "metrics": {},
+      "limitations": [],
+      "reproduction_steps": [
+        ".venv/bin/pytest tests -v"
+      ]
+    },
+    {
+      "id": "F2",
+      "category": "persistent_memory",
+      "criterion": "Relevant and accurate memory retrieval",
+      "implementation_status": "implemented",
+      "source_files": [
+        "harness/memory.py"
+      ],
+      "symbols": [
+        "MemoryStore.retrieve",
+        "local_embed"
+      ],
+      "tests": [
+        "tests/test_memory_eval.py"
+      ],
+      "executed_commands": [
+        ".venv/bin/pytest tests -v",
+        ".venv/bin/python -m benchmarks.perf_eval"
+      ],
+      "actual_results": [
+        "105-case retrieval precision@1 >= 0.90 & recall@5 >= 0.98 passed; 10k median=58.49 ms"
+      ],
+      "verification_level": "benchmark_verified",
+      "metrics": {
+        "memory_10k_median_ms": 58.49,
+        "memory_10k_p95_ms": 71.06
+      },
+      "limitations": [],
+      "reproduction_steps": [
+        ".venv/bin/pytest tests -v",
+        ".venv/bin/python -m benchmarks.perf_eval"
+      ]
+    },
+    {
+      "id": "F3",
+      "category": "persistent_memory",
+      "criterion": "Memory maintenance and contradiction handling",
+      "implementation_status": "implemented",
+      "source_files": [
+        "harness/memory.py"
+      ],
+      "symbols": [
+        "MemoryStore.remember",
+        "MemoryStore.consolidate",
+        "MemoryStore.forget",
+        "MemoryStore.export"
+      ],
+      "tests": [
+        "tests/test_memory_eval.py"
+      ],
+      "executed_commands": [
+        ".venv/bin/pytest tests -v"
+      ],
+      "actual_results": [
+        "Contradiction supersession, inferred-vs-user_stated protection, forget & export passed"
+      ],
+      "verification_level": "integration_tested",
+      "metrics": {},
+      "limitations": [],
+      "reproduction_steps": [
+        ".venv/bin/pytest tests -v"
+      ]
+    },
+    {
+      "id": "F4",
+      "category": "persistent_memory",
+      "criterion": "Cross-task and cross-conversation continuity",
+      "implementation_status": "implemented",
+      "source_files": [
+        "harness/memory.py",
+        "harness/graph.py",
+        "harness/cli.py"
+      ],
+      "symbols": [
+        "MemoryStore.format_for_prompt"
+      ],
+      "tests": [
+        "tests/test_memory_eval.py",
+        "tests/test_cli.py"
+      ],
+      "executed_commands": [
+        ".venv/bin/pytest tests -v"
+      ],
+      "actual_results": [
+        "Verified DB reopen recall across restarts and threads"
+      ],
+      "verification_level": "integration_tested",
+      "metrics": {},
+      "limitations": [],
+      "reproduction_steps": [
+        ".venv/bin/pytest tests -v"
+      ]
+    },
+    {
+      "id": "F5",
+      "category": "persistent_memory",
+      "criterion": "Measurable procedural learning and workflow reuse",
+      "implementation_status": "implemented",
+      "source_files": [
+        "harness/orchestrator.py",
+        "harness/skills.py"
+      ],
+      "symbols": [
+        "evaluate_experience",
+        "SkillLibrary"
+      ],
+      "tests": [
+        "tests/test_core_runtime.py",
+        "tests/test_tools_lifecycle.py"
+      ],
+      "executed_commands": [
+        ".venv/bin/pytest tests -v"
+      ],
+      "actual_results": [
+        "Post-task procedural memory extraction & skill success-rate tracking verified"
+      ],
+      "verification_level": "unit_and_integration",
+      "metrics": {},
+      "limitations": [],
+      "reproduction_steps": [
+        ".venv/bin/pytest tests -v"
+      ]
+    },
+    {
+      "id": "G1",
+      "category": "autonomous_operation",
+      "criterion": "Persistent daemon and durable task execution",
+      "implementation_status": "implemented",
+      "source_files": [
+        "harness/daemon.py",
+        "harness/db.py"
+      ],
+      "symbols": [
+        "JarvisDaemon",
+        "TaskQueue"
+      ],
+      "tests": [
+        "tests/test_daemon_scheduler.py"
+      ],
+      "executed_commands": [
+        ".venv/bin/pytest tests -v"
+      ],
+      "actual_results": [
+        "11-state machine, dependencies, leases, and single-instance lock verified"
+      ],
+      "verification_level": "integration_tested",
+      "metrics": {},
+      "limitations": [],
+      "reproduction_steps": [
+        ".venv/bin/pytest tests -v"
+      ]
+    },
+    {
+      "id": "G2",
+      "category": "autonomous_operation",
+      "criterion": "Scheduling and event-driven operation",
+      "implementation_status": "implemented",
+      "source_files": [
+        "harness/scheduler.py",
+        "harness/events.py"
+      ],
+      "symbols": [
+        "Scheduler",
+        "next_cron_timestamp",
+        "EventBus"
+      ],
+      "tests": [
+        "tests/test_daemon_scheduler.py"
+      ],
+      "executed_commands": [
+        ".venv/bin/pytest tests -v"
+      ],
+      "actual_results": [
+        "Cron/interval/once/missed-run policies + debounced file watcher verified"
+      ],
+      "verification_level": "integration_tested",
+      "metrics": {},
+      "limitations": [],
+      "reproduction_steps": [
+        ".venv/bin/pytest tests -v"
+      ]
+    },
+    {
+      "id": "G3",
+      "category": "autonomous_operation",
+      "criterion": "Recovery and autonomous replanning",
+      "implementation_status": "implemented",
+      "source_files": [
+        "harness/daemon.py",
+        "harness/orchestrator.py"
+      ],
+      "symbols": [
+        "JarvisDaemon._run_task",
+        "LoopDetector"
+      ],
+      "tests": [
+        "tests/test_daemon_scheduler.py",
+        "tests/test_core_runtime.py"
+      ],
+      "executed_commands": [
+        ".venv/bin/pytest tests -v"
+      ],
+      "actual_results": [
+        "Exponential retry backoff, expired lease recovery, and loop guard passed"
+      ],
+      "verification_level": "integration_tested",
+      "metrics": {},
+      "limitations": [],
+      "reproduction_steps": [
+        ".venv/bin/pytest tests -v"
+      ]
+    },
+    {
+      "id": "G4",
+      "category": "autonomous_operation",
+      "criterion": "Proactive objectives and notifications",
+      "implementation_status": "implemented",
+      "source_files": [
+        "harness/events.py",
+        "harness/daemon.py"
+      ],
+      "symbols": [
+        "NotificationManager",
+        "make_event_tools"
+      ],
+      "tests": [
+        "tests/test_daemon_scheduler.py"
+      ],
+      "executed_commands": [
+        ".venv/bin/pytest tests -v"
+      ],
+      "actual_results": [
+        "Scheduled task completion emitted prioritized notifications verified"
+      ],
+      "verification_level": "integration_tested",
+      "metrics": {},
+      "limitations": [],
+      "reproduction_steps": [
+        ".venv/bin/pytest tests -v"
+      ]
+    },
+    {
+      "id": "G5",
+      "category": "autonomous_operation",
+      "criterion": "Reliable unattended end-to-end execution",
+      "implementation_status": "implemented",
+      "source_files": [
+        "harness/daemon.py",
+        "benchmarks/suite.py"
+      ],
+      "symbols": [
+        "JarvisDaemon.step_once"
+      ],
+      "tests": [
+        "tests/test_daemon_scheduler.py",
+        "benchmarks/suite.py"
+      ],
+      "executed_commands": [
+        ".venv/bin/python -m benchmarks.suite"
+      ],
+      "actual_results": [
+        "Daemon step_once unattended execution verified in tests & benchmarks; 24h continuous soak pending"
+      ],
+      "verification_level": "short_run_verified_soak_pending",
+      "metrics": {},
+      "limitations": [
+        "24h/72h continuous unattended soak pending"
+      ],
+      "reproduction_steps": [
+        ".venv/bin/python -m benchmarks.suite"
+      ]
+    },
+    {
+      "id": "H1",
+      "category": "jarvis_experience",
+      "criterion": "Unified interaction interfaces and dashboard",
+      "implementation_status": "implemented",
+      "source_files": [
+        "harness/cli.py",
+        "harness/web.py"
+      ],
+      "symbols": [
+        "main",
+        "create_app"
+      ],
+      "tests": [
+        "tests/test_daemon_scheduler.py",
+        "tests/test_cli.py"
+      ],
+      "executed_commands": [
+        ".venv/bin/pytest tests -v"
+      ],
+      "actual_results": [
+        "CLI commands + Starlette web dashboard/API/SSE/webhook endpoints passed"
+      ],
+      "verification_level": "integration_tested",
+      "metrics": {},
+      "limitations": [],
+      "reproduction_steps": [
+        ".venv/bin/pytest tests -v"
+      ]
+    },
+    {
+      "id": "H2",
+      "category": "jarvis_experience",
+      "criterion": "Voice and personal assistant experience",
+      "implementation_status": "implemented",
+      "source_files": [
+        "harness/voice.py"
+      ],
+      "symbols": [
+        "VoicePipeline",
+        "EnergyVAD",
+        "WakeWordDetector",
+        "STTProvider",
+        "TTSProvider"
+      ],
+      "tests": [
+        "tests/test_daemon_scheduler.py"
+      ],
+      "executed_commands": [
+        ".venv/bin/pytest tests -v"
+      ],
+      "actual_results": [
+        "PCM16 WAV + EnergyVAD + WakeWordDetector + mocked STT/TTS pipeline passed"
+      ],
+      "verification_level": "unit_mocked_stt_tts",
+      "metrics": {},
+      "limitations": [
+        "Physical microphone/speaker ALSA hardware test pending"
+      ],
+      "reproduction_steps": [
+        ".venv/bin/pytest tests -v"
+      ]
+    },
+    {
+      "id": "H3",
+      "category": "jarvis_experience",
+      "criterion": "Multi-device extensibility",
+      "implementation_status": "implemented",
+      "source_files": [
+        "harness/remote.py"
+      ],
+      "symbols": [
+        "RemoteDeviceManager",
+        "make_remote_tools"
+      ],
+      "tests": [
+        "tests/test_daemon_scheduler.py"
+      ],
+      "executed_commands": [
+        ".venv/bin/pytest tests -v"
+      ],
+      "actual_results": [
+        "HTTP remote node registration, health check, and task dispatch passed against local HTTP server"
+      ],
+      "verification_level": "integration_local_http",
+      "metrics": {},
+      "limitations": [
+        "SSH multi-device test not run against external remote host"
+      ],
+      "reproduction_steps": [
+        ".venv/bin/pytest tests -v"
+      ]
+    },
+    {
+      "id": "H4",
+      "category": "jarvis_experience",
+      "criterion": "Operational reliability and observability",
+      "implementation_status": "implemented",
+      "source_files": [
+        "harness/telemetry.py",
+        "harness/resources.py",
+        "harness/cli.py"
+      ],
+      "symbols": [
+        "TelemetryManager",
+        "cmd_doctor"
+      ],
+      "tests": [
+        "tests/test_daemon_scheduler.py"
+      ],
+      "executed_commands": [
+        ".venv/bin/pytest tests -v",
+        ".venv/bin/python -m harness doctor"
+      ],
+      "actual_results": [
+        "SQLite+JSONL telemetry, LLM usage tracking, rotating logs, and harness doctor passed"
+      ],
+      "verification_level": "integration_tested",
+      "metrics": {},
+      "limitations": [],
+      "reproduction_steps": [
+        ".venv/bin/pytest tests -v",
+        ".venv/bin/python -m harness doctor"
+      ]
+    },
+    {
+      "id": "H5",
+      "category": "jarvis_experience",
+      "criterion": "End-to-end integration and production deployment evidence",
+      "implementation_status": "partial",
+      "source_files": [
+        "benchmarks/suite.py",
+        "scripts/install_pi_arm64.sh"
+      ],
+      "symbols": [
+        "run_benchmark_suite"
+      ],
+      "tests": [
+        "benchmarks/suite.py",
+        "tests/test_cli.py"
+      ],
+      "executed_commands": [
+        ".venv/bin/python -m benchmarks.suite",
+        ".venv/bin/pytest tests -v"
+      ],
+      "actual_results": [
+        "53/53 benchmarks passed; live cloud LLM smoke test passed"
+      ],
+      "verification_level": "host_integration_pending_pi_soak",
+      "metrics": {
+        "benchmark_pass_rate": 1.0
+      },
+      "limitations": [
+        "Physical Raspberry Pi 4 deployment & 24h/72h soak pending"
+      ],
+      "reproduction_steps": [
+        ".venv/bin/python -m benchmarks.suite",
+        ".venv/bin/pytest tests -v"
+      ]
+    }
+  ],
+  "pending_verifications": [
+    "Physical Raspberry Pi 4 ARM64 clean install, idle RAM/CPU, and thermal throttling measurements",
+    "24-hour and 72-hour sustained daemon soak tests on Raspberry Pi",
+    "Pure Wayland desktop interaction without XWayland/AT-SPI bridge (ydotool/xdg-desktop-portal RemoteDesktop consent)",
+    "Live Windows 11 UIA desktop regression run on Windows host",
+    "External SSH remote node execution test across two hosts"
+  ],
+  "known_limitations": [
+    "bin/github-mcp-server is an x86-64 ELF binary; auto-disabled on ARM64 via is_binary_compatible()",
+    "Configured cloud endpoint does not support /embeddings (501) or vision inputs (text-only)",
+    "Wayland synthetic key/pointer fallback requires X11/xdotool unless an external portal/ydotool bridge is added",
+    "Raw background shell jobs do not support PTY reattachment after daemon restart (reconciled via /proc/<pid>/stat start time)"
+  ],
+  "deployment_commands": [
+    "./scripts/install_pi_arm64.sh pi4",
+    "./.venv/bin/harness doctor",
+    "./.venv/bin/harness daemon start --web",
+    "systemctl --user enable --now jarvis-daemon.service jarvis-desktop.service"
+  ]
+}

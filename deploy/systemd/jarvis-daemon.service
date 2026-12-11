@@ -1,0 +1,17 @@
+[Unit]
+Description=JARVIS Persistent Personal Assistant Daemon
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=__REPO_DIR__
+Environment=PYTHONUNBUFFERED=1
+ExecStart=__REPO_DIR__/.venv/bin/python -m harness daemon start --foreground --web --tick 1.0
+Restart=always
+RestartSec=5
+MemoryHigh=350M
+MemoryMax=600M
+
+[Install]
+WantedBy=default.target

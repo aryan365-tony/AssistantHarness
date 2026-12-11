@@ -1,0 +1,31 @@
+{
+  "generated_at_utc": "2026-12-11T11:09:48Z",
+  "version": "0.3.0",
+  "platform": "Linux-6.18.33.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "architecture": "x86_64",
+  "capabilities": {
+    "langgraph_orchestration_dag": "verified_unit_deterministic_and_40_40_live_llm",
+    "multi_agent_coordination": "verified_isolated_task_context_and_loop_locks",
+    "context_window_compaction_notes": "verified_unit_and_e2e",
+    "llm_retries_fallback_circuit_breaker": "verified_unit_and_live_200_ok_endpoint",
+    "tool_registry_discovery_envelopes": "verified_typed_envelopes_every_call",
+    "meta_tool_test_version_rollback": "verified_pytest_and_live_llm_tool_creation",
+    "skill_library_executable_workflows": "verified_0_llm_call_workflow_and_live_save",
+    "mcp_stdio_reconnect_arm64_guard": "verified_real_stdio_echo_and_elf_detection",
+    "async_terminal_bounded_streaming": "verified_100mib_bounded_ram_tmux_pty_and_tree_kill",
+    "linux_sysinfo_discovery": "verified_real_host",
+    "linux_desktop_atspi_ipc": "verified_real_mousepad_atspi_and_live_llm_ipc",
+    "windows_desktop_uia": "preserved_mock_verified_pending_win32_host",
+    "playwright_chromium_browser": "verified_real_chromium_tests_and_live_llm",
+    "memory_6cat_fts5_hybrid_rrf": "verified_160_case_realistic_split_and_10k_latency",
+    "persistent_daemon_15state_fenced_leases": "verified_6_of_6_fault_injection_and_60.01s_soak",
+    "durable_scheduler_atomic_outbox": "verified_single_transaction_and_live_llm_tick",
+    "event_bus_durable_subscriptions": "verified_storm_cooldown_anti_recursion_and_e2e",
+    "resource_manager_pi_profiles": "verified_host_metrics_pending_physical_pi",
+    "web_dashboard_http_sse_backup": "verified_asgi_testclient_and_online_backup",
+    "voice_pipeline_vad_wakeword": "optional_disabled_by_default_legacy_unit_only",
+    "remote_nodes_http_ssh": "verified_local_http_node_and_target_device_routing",
+    "self_improvement_staging_rollback": "verified_isolated_repo_pytest",
+    "arm64_physical_pi_and_24h_soak": "not_measured_pending_physical_hardware"
+  }
+}

@@ -3,3 +3,4 @@
 __pycache__/
 *.egg-info/
 .unsloth_tool_output/
+*.zip

@@ -1,0 +1,95 @@
+{
+  "generated_at": 1796987363.0571985,
+  "fault_injection": [
+    {
+      "fault": "atomic_scheduler_duplicate_occurrence",
+      "passed": true
+    },
+    {
+      "fault": "expired_lease_fencing_isolation",
+      "passed": true
+    },
+    {
+      "fault": "crash_side_effect_reconciliation",
+      "passed": true,
+      "detail": {
+        "ex-present": "reconciled_applied",
+        "ex-absent": "reconciled_not_applied"
+      }
+    },
+    {
+      "fault": "end_to_end_cancellation_kills_subprocess",
+      "passed": true,
+      "final_status": "CANCELLED"
+    },
+    {
+      "fault": "llm_circuit_breaker_trip_and_recover",
+      "passed": true
+    },
+    {
+      "fault": "event_storm_cooldown_and_anti_recursion",
+      "passed": true
+    }
+  ],
+  "faults_passed": "6/6",
+  "concurrency_isolation": {
+    "concurrent_tasks": 4,
+    "all_isolated": true,
+    "outcomes": [
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "v02_vs_v03_deltas": {
+    "exit_code_1_rejected_despite_llm_claim": true,
+    "executable_skill_ok": true,
+    "executable_skill_llm_calls": 0,
+    "artifact_pointer_compression_ratio": 1034.3,
+    "v02_exit1_bug_fixed": true,
+    "verification_summary": {
+      "objective_status": "FAILED",
+      "tool_calls": 1,
+      "tool_succeeded": 0,
+      "tool_failures": 1,
+      "missing_results": 0,
+      "files_modified": [],
+      "verified_checks": [],
+      "criteria_results": [],
+      "has_evidence": false,
+      "reply_length": 50
+    }
+  },
+  "daemon_soak": {
+    "duration_s": 60.01,
+    "scheduled_tasks_executed": 5,
+    "cpu_pct_system": 0.031,
+    "rss_start_mib": 83.0,
+    "rss_end_mib": 83.24,
+    "rss_peak_mib": 83.24,
+    "rss_samples": [
+      {
+        "t_s": 0.0,
+        "rss_mib": 83.0
+      },
+      {
+        "t_s": 15.0,
+        "rss_mib": 83.19
+      },
+      {
+        "t_s": 30.0,
+        "rss_mib": 83.22
+      },
+      {
+        "t_s": 45.0,
+        "rss_mib": 83.24
+      },
+      {
+        "t_s": 60.0,
+        "rss_mib": 83.24
+      }
+    ],
+    "db_tasks_completed": 5
+  }
+}

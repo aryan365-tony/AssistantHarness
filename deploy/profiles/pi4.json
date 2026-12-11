@@ -1,0 +1,10 @@
+{
+  "deployment_profile": "pi4",
+  "max_concurrent_tasks": 2,
+  "max_concurrent_agents": 2,
+  "browser_idle_close_seconds": 90,
+  "artifact_quota_mb": 256,
+  "context_budget_chars": 48000,
+  "desktop_vision": false,
+  "dynamic_tool_discovery": true
+}

@@ -1,0 +1,28 @@
+{
+  "environment": {
+    "os": "Linux-6.18.33.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "architecture": "x86_64",
+    "cpu_count": 8,
+    "total_ram_mib": 15993,
+    "python_version": "3.12.3",
+    "physical_raspberry_pi": false,
+    "measurement_note": "Measured on host x86_64 WSL2 Ubuntu; physical Raspberry Pi 4 ARM64 timings are not measured here."
+  },
+  "metrics": {
+    "module_import_seconds": 1.1963,
+    "daemon_boot_recover_seconds": 0.0009,
+    "idle_process_rss_mib": 62.71,
+    "rss_before_loop_mib": 62.47,
+    "idle_cpu_pct_total_system": 0.05,
+    "idle_cpu_pct_single_core": 0.43,
+    "task_queue_dispatch_median_ms": 0.097,
+    "task_queue_dispatch_max_ms": 0.477,
+    "memory_10k_retrieval_median_ms": 20.53,
+    "memory_10k_retrieval_p95_ms": 24.66,
+    "desktop_atspi_mock_action_median_ms": 0.06,
+    "sqlite_10k_db_size_kb": 3420.0,
+    "physical_pi_idle_ram_mib": null,
+    "physical_pi_idle_cpu_pct": null,
+    "physical_pi_24h_soak": null
+  }
+}

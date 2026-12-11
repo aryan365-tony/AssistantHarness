@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "llm-harness"
-version = "0.1.0"
-description = "Claude-Code-like LLM harness: LangGraph + LangChain + MCP + plugins + meta-tools"
+version = "0.2.0"
+description = "Persistent JARVIS personal assistant runtime: LangGraph + memory + daemon + scheduler + Linux/Windows computer use"
 requires-python = ">=3.10"
 dependencies = [
     "langchain-core>=0.3",
@@ -22,10 +22,21 @@ dependencies = [
     "pydantic",
     "rich",
     "prompt-toolkit>=3,<4",
+    "starlette",
+    "uvicorn",
 ]
 
 [project.scripts]
 harness = "harness.cli:main"
 
+[project.optional-dependencies]
+desktop = ["Pillow>=10.4; sys_platform == 'win32' or sys_platform == 'linux'"]
+browser = ["playwright>=1.48"]
+vision = ["Pillow>=10.4", "pytesseract>=0.3.10"]
+web = ["sse-starlette", "websockets"]
+
 [tool.setuptools.packages.find]
 include = ["harness*"]
+
+[tool.setuptools.package-data]
+"harness.tools" = ["desktop_uia.ps1"]

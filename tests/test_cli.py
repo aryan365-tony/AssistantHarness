@@ -43,7 +43,7 @@ class CliTest(unittest.TestCase):
                         calls.append(("write_file", {"path": "solution.py",
                                                       "content": "def double(n):\n    return n * 2\n"}))
                     elif "Wrote" in last:
-                        calls.append(("terminal", {"command": f'"{sys.executable}" -c "from solution import double; assert double(3) == 6"'}))
+                        calls.append(("terminal", {"command": f'"{Path(sys.executable).absolute()}" -c "from solution import double; assert double(3) == 6"'}))
                     elif "exit code: 0" in last:
                         answer = "Verified solution."
                     else:
@@ -75,7 +75,7 @@ class CliTest(unittest.TestCase):
                     "PYTHONPATH": str(Path(__file__).resolve().parents[1])}
 
     def cli(self, *args, lines=""):
-        p = subprocess.run([sys.executable, "-m", "harness", *args], cwd=self.root, env=self.env,
+        p = subprocess.run([str(Path(sys.executable).absolute()), "-m", "harness", *args], cwd=self.root, env=self.env,
                            input=lines, capture_output=True, text=True, timeout=60)
         self.assertEqual(p.returncode, 0, p.stderr)
         return p.stdout

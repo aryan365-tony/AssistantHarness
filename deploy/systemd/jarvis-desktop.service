@@ -1,0 +1,17 @@
+[Unit]
+Description=JARVIS Graphical Session Desktop Worker (AT-SPI / X11 / Wayland IPC)
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+WorkingDirectory=__REPO_DIR__
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 -m harness desktop-worker
+Restart=always
+RestartSec=3
+MemoryHigh=120M
+MemoryMax=200M
+
+[Install]
+WantedBy=graphical-session.target
