@@ -15,7 +15,7 @@ dependencies = [
     "mcp",
     "openai",
     "httpx[socks]",
-    "duckduckgo-search",
+    "ddgs",
     "beautifulsoup4",
     "lxml",
     "trafilatura",

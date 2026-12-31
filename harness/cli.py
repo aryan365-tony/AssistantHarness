@@ -274,6 +274,7 @@ async def chat_loop(ctx, graph, thread_id, active_file):
             payload = {
                 "messages": messages, "task": line, "iteration": 0,
                 "done": False, "paused": False, "result": "",
+                "route": "", "recalled_memory": "",
             }
         try:
             result = await graph.ainvoke(payload, cfg)

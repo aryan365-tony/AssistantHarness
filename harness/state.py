@@ -20,5 +20,6 @@ class HarnessState(TypedDict, total=False):
     plan: list[dict[str, Any]]        # serialized ExecutablePlan steps
     criteria: list[dict[str, Any]]    # explicit SuccessCriterion dicts
     route: str                        # adaptive execution mode
+    recalled_memory: str              # cached memory block kept stable across turns for KV prefix cache
     tool_envelopes: list[dict[str, Any]]  # serialized ToolResultEnvelope records
     verification: dict[str, Any]      # latest authoritative verification report

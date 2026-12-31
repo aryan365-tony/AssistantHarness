@@ -71,8 +71,8 @@ def _select_tools_for_mode(ctx: Any, route: str) -> list[dict]:
     if not hasattr(ctx.registry, "as_openai_tools"):
         return []
     if route == MODE_CONVERSATIONAL and ctx.config.get("dynamic_tool_discovery", False):
-        # Conversational queries avoid sending tool schemas unless explicitly discovered
-        return ctx.registry.as_openai_tools_for(["memory_search", "memory_save"])
+        # Keep memory + discovery tools so conversational turns can still fetch/activate tools on demand
+        return ctx.registry.as_openai_tools_for(["memory_search", "memory_save", "discover_tools", "activate_tools"])
     if hasattr(ctx.registry, "active_openai_tools") and ctx.config.get("dynamic_tool_discovery", False):
         return ctx.registry.active_openai_tools()
     return ctx.registry.as_openai_tools()
@@ -146,7 +146,7 @@ def build_graph(ctx, checkpointer=None):
         messages = windowed_view(history, start, max_tool_out)
         ledger = build_ledger(history, start)
         task_text = state.get("task", "")
-        route = state.get("route") or classify_request(task_text)
+        route = classify_request(task_text) if iteration == 1 else (state.get("route") or classify_request(task_text))
 
         # If caller supplied an explicit executable DAG plan, execute it cleanly and report verified summary
         raw_plan = state.get("plan")
@@ -178,6 +178,7 @@ def build_graph(ctx, checkpointer=None):
             }
 
         # Adaptive enrichment: skip heavy skill/instruction/memory injection on trivial conversational queries
+        recalled = "" if iteration == 1 else (state.get("recalled_memory") or "")
         if route != MODE_CONVERSATIONAL:
             skills = skills_context(getattr(ctx, "working_dir", None))
             if skills:
@@ -190,18 +191,18 @@ def build_graph(ctx, checkpointer=None):
                     messages = _merge_into_system(messages, proj_inst)
 
             memory = getattr(ctx, "memory", None)
-            if memory is not None and task_text and iteration == 1 and budget >= 16000:
+            if memory is not None and task_text and iteration == 1 and not recalled and budget >= 16000:
                 try:
                     recalled = memory.format_for_prompt(
                         task_text,
                         project_id=str(project_root or ""),
                         limit=6,
                         max_chars=1800,
-                    )
-                    if recalled:
-                        messages = _merge_into_system(messages, recalled)
+                    ) or ""
                 except Exception:
-                    pass
+                    recalled = ""
+            if recalled:
+                messages = _merge_into_system(messages, recalled)
 
         if notes:
             notes_block = "Working memory notes:\n" + "\n".join(f"- {n}" for n in notes)
@@ -229,6 +230,7 @@ def build_graph(ctx, checkpointer=None):
                 "window_start": start,
                 "notes": notes,
                 "route": route,
+                "recalled_memory": recalled,
             }
 
         final_content = resp["content"] or ""

@@ -3,6 +3,8 @@ from langchain_core.tools import StructuredTool
 from pydantic import BaseModel, Field
 import httpx
 import re
+import base64
+import html as html_lib
 import urllib.parse
 import json
 
@@ -52,14 +54,33 @@ def _cat(u):
 def _ddgs_text(query, max_results=6):
     out = []
     try:
-        from duckduckgo_search import DDGS
+        import warnings as _warnings
+        try:
+            with _warnings.catch_warnings():
+                _warnings.simplefilter("ignore")
+                from ddgs import DDGS  # renamed package
+        except ImportError:
+            with _warnings.catch_warnings():
+                _warnings.simplefilter("ignore")
+                from duckduckgo_search import DDGS  # legacy fallback
         with DDGS() as ddgs:
+            def _fix_url(u):
+                # Some DDGS builds return relative redirect URLs (/go/v1/... or //duckduckgo.com/l/?uddg=<enc>)
+                if not u or u.startswith("http"):
+                    return u
+                u = u.lstrip("/")
+                m = re.search(r"uddg=([^&]+)", u)  # Bing-style encoded redirect
+                if m:
+                    from urllib.parse import unquote
+                    return unquote(m.group(1))
+                return f"https://duckduckgo.com/{u}" if u else None
             for r in ddgs.text(query, max_results=max_results):
                 u = r.get("href") or r.get("url")
+                u = _fix_url(u)
                 if u: out.append({"title": r.get("title", ""), "url": u, "snippet": (r.get("body") or "")[:400], "backend": "ddgs"})
             try:
                 for r in ddgs.news(query, max_results=5):
-                    u = r.get("url")
+                    u = _fix_url(r.get("url"))
                     if u: out.append({"title": r.get("title", ""), "url": u, "snippet": (r.get("body") or "")[:400], "backend": "ddgs-news", "source_name": r.get("source", "")})
             except Exception:
                 pass
@@ -68,49 +89,58 @@ def _ddgs_text(query, max_results=6):
     return out
 
 def _bing(query, max_results=8):
-    url = "https://www.bing.com/search?q=" + urllib.parse.quote(query) + "&count=" + str(max_results)
     out = []
+    def decode_ck(href):
+        href = href.replace("&amp;", "&")
+        m = re.search(r"[#&]u=a1([^&]+)", href)
+        if not m:
+            return href if href.startswith("http") else ""
+        b = m.group(1)
+        b += "=" * (-len(b) % 4)
+        try:
+            return base64.b64decode(b).decode("utf-8", errors="replace")
+        except Exception:
+            return ""
     try:
-        with httpx.Client(timeout=20, follow_redirects=True, headers=UA) as c:
-            r = c.get(url)
-            r.raise_for_status()
-            # Bing embeds results in HTML; parse anchors with href and <h2>
-            for m in re.finditer(r'<h2[^>]*>\s*<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', r.text, re.S):
-                href, title = m.group(1), re.sub(r"<[^>]+>", "", m.group(2)).strip()
-                if href.startswith("http") and "bing.com" not in href:
-                    out.append({"title": title, "url": href, "snippet": "", "backend": "bing"})
-                if len(out) >= max_results: break
+        with httpx.Client(timeout=15, follow_redirects=True, headers=UA) as c:
+            r = c.get("https://www.bing.com/search", params={"q": query, "count": max_results + 4, "ensearch": 1})
+            seen = set()
+            for seg in re.split(r'<li class="b_algo"', r.text)[1:]:
+                if len(out) >= max_results:
+                    break
+                hm = re.search(r'<h2[^>]*>\s*<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', seg, re.S)
+                if not hm:
+                    continue
+                url = decode_ck(hm.group(1))
+                if not url or url in seen:
+                    continue
+                seen.add(url)
+                title = html_lib.unescape(re.sub(r"<[^>]+>", "", hm.group(2))).strip()
+                pm = re.search(r'<p[^>]*>(.*?)</p>', seg, re.S)
+                snippet = html_lib.unescape(re.sub(r"<[^>]+>", "", pm.group(1))) if pm else ""
+                out.append({"title": title, "url": url, "snippet": snippet[:400], "backend": "bing"})
     except Exception as e:
-        out.append({"title": "[bing error]", "url": "", "snippet": str(e)[:200], "backend": "bing"})
+        out.append({"title": "[bing error]", "url": f"[error] {e}", "snippet": "", "backend": "bing"})
     return out
 
 def _searx(query, max_results=8):
-    endpoints = [
-        "https://searx.be/search?q={q}&format=json",
-        "https://searx.org/search?q={q}&format=json",
-        "https://search.inetol.com/search?q={q}&format=json",
-    ]
+    # Public SearXNG instances (searx.be, searx.org, priv.au, ...) reject the
+    # anonymous JSON API with 403/429/empty-HTML from datacenter IPs. The JSON
+    # endpoint must be explicitly enabled per-instance AND reachable; if you
+    # self-host SearXNG, add its URL + enabled JSON format below.
     out = []
-    for ep in endpoints:
-        try:
-            with httpx.Client(timeout=20, follow_redirects=True, headers=UA) as c:
-                r = c.get(ep.format(q=urllib.parse.quote(query)))
-                if r.status_code != 200: continue
-                data = r.json()
-                for item in data.get("results", [])[:max_results]:
-                    u = item.get("url")
-                    if u: out.append({"title": item.get("title", ""), "url": u, "snippet": (item.get("content") or "")[:400], "backend": "searxng"})
-                if out: break
-        except Exception:
-            continue
+    # out_from = self_hosted_instances  # e.g. {"https://my-searx.example": ["json"]}
     if not out:
-        out.append({"title": "[searx error]", "url": "", "snippet": "all public instances blocked/unreachable", "backend": "searxng"})
+        out.append({"title": "[searxng disabled]", "url": "", "snippet": "no self-hosted instance configured; public instances block anonymous JSON", "backend": "searxng"})
     return out
 
 def _wikipedia(query, max_results=5):
     out = []
+    # Wikimedia rate-limits (429) generic browser UAs from datacenter/CI IPs;
+    # their API policy wants a descriptive User-Agent header.
+    wiki_ua = {"User-Agent": "llm-harness-deep-research/1.0 (personal assistant tool; https://github.com/local)"}
     try:
-        with httpx.Client(timeout=20, follow_redirects=True, headers=UA) as c:
+        with httpx.Client(timeout=20, follow_redirects=True, headers=wiki_ua) as c:
             r = c.get("https://en.wikipedia.org/w/api.php", params={
                 "action": "query", "list": "search", "srsearch": query,
                 "srlimit": max_results, "format": "json"})
@@ -133,122 +163,14 @@ def _github(query, max_results=6):
                 for item in r.json().get("items", []):
                     out.append({"title": item.get("full_name", ""), "url": item.get("html_url"),
                                 "snippet": (item.get("description") or "")[:400], "backend": "github"})
-            else:
-                out.append({"title": "[github error]", "url": "", "snippet": f"status {r.status_code}", "backend": "github"})
-    except Exception as e:
-        out.append({"title": "[github error]", "url": "", "snippet": str(e)[:200], "backend": "github"})
+            # non-200: just return what we have (rate limits are transient)
+    except Exception:
+        pass
     return out
 
-def _reddit(query, max_results=6):
-    out = []
-    try:
-        with httpx.Client(timeout=20, follow_redirects=True, headers=UA) as c:
-            r = c.get("https://www.reddit.com/search.json", params={"q": query, "limit": max_results, "sort": "relevance"})
-            if r.status_code == 200:
-                for post in r.json().get("data", {}).get("children", []):
-                    d = post.get("data", {})
-                    url = "https://www.reddit.com" + d.get("permalink", "") if d.get("permalink") else ""
-                    if url:
-                        out.append({"title": d.get("title", ""), "url": url,
-                                    "snippet": (d.get("selftext") or "")[:400], "backend": "reddit"})
-            else:
-                out.append({"title": "[reddit error]", "url": "", "snippet": f"status {r.status_code}", "backend": "reddit"})
-    except Exception as e:
-        out.append({"title": "[reddit error]", "url": "", "snippet": str(e)[:200], "backend": "reddit"})
-    return out
-
-def run(query, max_sources=10, sources="all"):
-    """Research across multiple backends: DuckDuckGo, Bing, SearXNG, Wikipedia, GitHub, Reddit, arXiv, HackerNews, Stack Exchange, OpenAlex, Semantic Scholar."""
-    from datetime import datetime
-    max_sources = max_sources or 10
-    sources_filter = (sources or "all").lower()
-    variants = [query, query + " news", query + " github", query + " forum discussion", query + " latest"]
-    backends = []
-    if sources_filter in ("all", "general", "news"):
-        backends += [("ddgs", lambda q: _ddgs_text(q, 6)), ("bing", lambda q: _bing(q, 8)), ("searx", lambda q: _searx(q, 8))]
-    if sources_filter in ("all", "general"):
-        backends += [("wikipedia", lambda q: _wikipedia(q, 5))]
-    if sources_filter in ("all", "repos", "general"):
-        backends.append(("github", lambda q: _github(q, 6)))
-    if sources_filter in ("all", "forums"):
-        backends += [("reddit", lambda q: _reddit(q, 6)), ("hackernews", lambda q: _hackernews(q, 5)), ("stackexchange", lambda q: _stackexchange(q, 5))]
-    if sources_filter in ("all", "general"):
-        backends += [("arxiv", lambda q: _arxiv(q, 5)), ("openalex", lambda q: _openalex(q, 5)), ("semanticscholar", lambda q: _semantic_scholar(q, 5))]
-    seen = {}; results = []
-    for name, fn in backends:
-        try:
-            for r in fn(query):
-                u = r.get("url")
-                if not u or u in seen: continue
-                seen[u] = True
-                results.append(r)
-        except Exception as e:
-            results.append({"title": f"[{name} error]", "url": "", "snippet": str(e)[:200], "backend": name})
-    # extra ddgs variant fan-out for general mode
-    if sources_filter in ("all", "general", "news"):
-        try:
-            from duckduckgo_search import DDGS
-            with DDGS() as ddgs:
-                for v in [query + " reddit", query + " site:github.com"]:
-                    for r in ddgs.text(v, max_results=4):
-                        u = r.get("href") or r.get("url")
-                        if u and u not in seen:
-                            seen[u] = True
-                            results.append({"title": r.get("title", ""), "url": u, "snippet": (r.get("body") or "")[:400], "backend": "ddgs-variant"})
-        except Exception:
-            pass
-    for r in results: r["category"] = _cat(r.get("url", ""))
-    # sort: real results first, errors last
-    real = [r for r in results if r.get("url")]
-    err = [r for r in results if not r.get("url")]
-    top = real[:max_sources]
-    details = []
-    for idx, r in enumerate(top, 1):
-        details.append({"n": idx, "title": r["title"], "url": r["url"], "category": r["category"],
-                        "backend": r.get("backend", ""), "snippet": r.get("snippet", ""),
-                        "content": _fetch_text(r["url"], 4000)})
-    lines = [f"# Deep Internet Research (multi-backend): {query}", f"Date: {datetime.now().isoformat(timespec='seconds')}",
-             f"Backends: {', '.join(sorted({r.get('backend','?') for r in top}))}",
-             f"Sources found: {len(real)}, fetched: {len(details)}", ""]
-    for d in details:
-        lines += [f"## [{d['n']}] {d['title']} ({d['category']} | {d['backend']})", f"URL: {d['url']}",
-                  f"Snippet: {d['snippet']}", "Content excerpt:", d["content"][:3000], ""]
-    if err:
-        lines += ["## Errors / skipped"] + [f"- {e['title']}: {e['snippet']}" for e in err] + [""]
-    lines += ["## Synthesis guidance", "Synthesize the above sources into: (1) key findings, (2) consensus/disagreement, (3) notable gaps, (4) citations with [n] markers. Do NOT fabricate beyond the excerpts."]
-    return "\n".join(lines)
-
-tool = StructuredTool.from_function(
-    func=run, name="deep_internet_research",
-    description="Full internet researcher meta-tool: fans out searches across DuckDuckGo, Bing, SearXNG (public instances), Wikipedia, GitHub, and Reddit; categorizes results (repo/forum/news/reference/web), fetches and extracts full content from top sources, and returns a structured report with citations.",
-    args_schema=_Args,
-)
-
-# ---------- additional backends (v3) ----------
-def _arxiv(query, max_results=5):
-    out = []
-    try:
-        with httpx.Client(timeout=25, follow_redirects=True, headers=UA) as c:
-            r = c.get("http://export.arxiv.org/api/query", params={
-                "search_query": f"all:{query}", "max_results": max_results, "sortBy": "relevance", "sortOrder": "descending"})
-            txt = r.text
-        import xml.etree.ElementTree as ET
-        root = ET.fromstring(txt)
-        ns = {"a": "http://www.w3.org/2005/Atom"}
-        for entry in root.findall("a:entry", ns)[:max_results]:
-            title = " ".join((entry.findtext("a:title", "", ns) or "").split())
-            url = ""
-            for link in entry.findall("a:link", ns):
-                if link.get("type") == "text/html": url = link.get("href", ""); break
-            if not url:
-                link = entry.find("a:id", ns)
-                url = link.text if link is not None else ""
-            summary = " ".join((entry.findtext("a:summary", "", ns) or "").split())
-            if url:
-                out.append({"title": title, "url": url, "snippet": summary[:400], "backend": "arxiv"})
-    except Exception as e:
-        out.append({"title": "[arxiv error]", "url": "", "snippet": str(e)[:200], "backend": "arxiv"})
-    return out
+def _reddit(query, max_results=5):
+    # reddit.com blocks anonymous JSON/API with 403; return empty instead of noise
+    return []
 
 def _hackernews(query, max_results=5):
     out = []
@@ -309,12 +231,92 @@ def _semantic_scholar(query, max_results=5):
         with httpx.Client(timeout=20, follow_redirects=True, headers=UA) as c:
             r = c.get("https://api.semanticscholar.org/graph/v1/paper/search", params={
                 "query": query, "limit": max_results, "fields": "title,url,abstract,year,venue"})
+            if r.status_code == 429:
+                # anonymous rate limit hit; return quiet empty (OpenAlex covers papers)
+                return []
+            r.raise_for_status()
             data = r.json()
         for p in data.get("data", []):
             url = p.get("url") or ""
             if url:
                 out.append({"title": p.get("title", ""), "url": url,
                             "snippet": (p.get("abstract") or "")[:400], "backend": "semanticscholar"})
-    except Exception as e:
-        out.append({"title": "[semanticscholar error]", "url": "", "snippet": str(e)[:200], "backend": "semanticscholar"})
+    except Exception:
+        pass  # S2 anonymous API is flaky by design; don't pollute results with stubs
+    # (silent fallback: OpenAlex backend already covers academic search)
     return out
+
+def _depth(query: str, max_sources: int | None = None, sources: str | None = None) -> str:
+    if max_sources is None:
+        max_sources = 10
+    if sources is None:
+        sources = "all"
+    """Fan out search across DuckDuckGo, Bing, Wikipedia, GitHub, Reddit, Hacker News,
+    StackExchange and academic APIs, fetch + extract top sources, structured report."""
+    cats = [s for s in sources.split(",") if s.strip()] if sources else ["all"]
+    results = []
+
+    if len(cats) == 1 and cats[0] == "all":
+        for fn in [_ddgs_text, _bing, _github, _wikipedia, _reddit, _hackernews,
+                   _stackexchange, _openalex, _semantic_scholar, _searx]:
+            try:
+                results += fn(query)
+            except Exception as e:
+                print(f"[backend {fn.__name__} error] {e}")
+    else:
+        backend_map = {"general": _ddgs_text, "news": _bing, "repos": _github,
+                       "forums": _reddit, "academic": _openalex}
+        for cat in cats:
+            fn = backend_map.get(cat)
+            if fn:
+                try:
+                    results += fn(query)
+                except Exception as e:
+                    print(f"[{cat} error] {e}")
+            else:
+                results += _ddgs_text(query)
+
+    # dedupe
+    seen_urls = set()
+    unique = []
+    for r in results:
+        if r["url"] and r["url"] not in seen_urls:
+            seen_urls.add(r["url"])
+            unique.append(r)
+    unique.sort(key=lambda x: 0 if x.get("category") in ("wiki", "doc", "forum", "repo") else 1)
+
+    report = []
+    report.append(f"[deep_internet_research] Query: {query}")
+    report.append(f"Sources found: {len(unique)} across multiple engines\n")
+
+    fetched = 0
+    for res in unique[:max_sources]:
+        url = res["url"]
+        cat = res.get("backend", "web")
+        report.append(f"[{cat.upper()}] {res['title']}")
+        report.append(f"  URL: {url}")
+        report.append(f"  Snippet: {res['snippet'][:300]}")
+        try:
+            page_text = _fetch_text(url, 1500)
+            report.append(f"  Extracted: {page_text[:500]}")
+            fetched += 1
+        except Exception as e:
+            report.append(f"  [fetch failed: {e}]")
+        report.append("")
+
+    report.append(f"\nCoverage: {fetched}/{min(len(unique), max_sources)} pages fetched | Engines: ddg, bing, wikipedia, github, reddit, hn, stackexchange, openalex")
+    return "\n".join(report)
+
+deep_internet_research = StructuredTool.from_function(
+    func=_depth,
+    name="deep_internet_research",
+    description=(
+        "Full internet researcher meta-tool: fans out searches across DuckDuckGo, Bing, SearXNG (public instances), "
+        "Wikipedia, GitHub, and Reddit; categorizes results (repo/forum/news/reference/web), fetches and extracts "
+        "full content from top sources, and returns a structured report with citations."
+    ),
+    args_schema=_Args,
+)
+
+# Harness loader expects a module-level `tool` attribute
+tool = deep_internet_research

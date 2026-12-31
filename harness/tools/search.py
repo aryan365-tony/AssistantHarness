@@ -53,13 +53,21 @@ async def _fetch_url(url: str, max_chars: int) -> str:
         text = text[:max_chars] + f"\n... [truncated: {len(text)} chars]"
     return text
 
+def _get_ddgs():
+    try:
+        from ddgs import DDGS
+    except ImportError:
+        from duckduckgo_search import DDGS
+    return DDGS
+
+
 def make_search_tools(ctx):
     """ctx: object with .llm (LLMClient), .display, .config."""
     max_output = ctx.config.get("max_tool_output_chars", 20000)
 
     async def web_search(query: str, max_results: int = 5) -> str:
         try:
-            from duckduckgo_search import DDGS
+            DDGS = _get_ddgs()
             results = []
             with DDGS() as ddgs:
                 for r in ddgs.text(query, max_results=max_results):
@@ -79,7 +87,7 @@ def make_search_tools(ctx):
 
     async def deep_research(query: str, max_sources: int = 6) -> str:
         """Multi-hop research: search -> fetch -> synthesize -> follow-up search -> final report."""
-        from duckduckgo_search import DDGS
+        DDGS = _get_ddgs()
         import httpx
         # hop 1: search
         try:

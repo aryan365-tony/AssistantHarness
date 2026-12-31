@@ -19,7 +19,7 @@ RUNTIME_DB = HARNESS_DIR / "jarvis.sqlite"
 DEFAULT_BASE_URL = "http://127.0.0.1:8000/v1"
 DEFAULT_MODEL = "local-model"
 
-EFFORT_LEVELS = ("server", "minimal", "low", "medium", "high")
+EFFORT_LEVELS = ("server", "none", "minimal", "low", "medium", "high", "xhigh")
 
 DEPLOYMENT_PROFILES: dict[str, dict[str, Any]] = {
     "pi2": {

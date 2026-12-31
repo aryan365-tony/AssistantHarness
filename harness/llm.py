@@ -198,8 +198,8 @@ class LLMClient:
             "top_k": 0, "min_p": 0.0, "top_p": 1.0, "repeat_penalty": 1.0,
             "presence_penalty": 0.0, "frequency_penalty": 0.0, "cache_prompt": True,
         }
-        if self.thinking_budget > 0:
-            scale = {"minimal": 0.5, "low": 1, "medium": 4, "high": 8}
+        if self.thinking_budget > 0 and effort != "none":
+            scale = {"minimal": 0.5, "low": 1, "medium": 4, "high": 8, "xhigh": 12}
             options["thinking_budget_tokens"] = max(1, int(self.thinking_budget * scale.get(effort, 1)))
         return options
 

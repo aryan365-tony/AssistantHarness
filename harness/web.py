@@ -383,7 +383,8 @@ def create_app(ctx: Any) -> Starlette:
                 history = [{"role": "system", "content": ORCHESTRATOR_PROMPT}]
             history.append({"role": "user", "content": msg})
             res = await graph.ainvoke(
-                {"messages": history, "task": msg, "iteration": 0, "done": False, "paused": False, "result": ""},
+                {"messages": history, "task": msg, "iteration": 0, "done": False, "paused": False, "result": "",
+                 "route": "", "recalled_memory": ""},
                 cfg,
             )
         reply = res.get("result", "")

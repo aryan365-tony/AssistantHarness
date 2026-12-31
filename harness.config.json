@@ -1,16 +1,29 @@
 {
-  "base_url": "https://anemic-cradling-fifty.ngrok-free.dev/v1",
-  "model": "inkling-mini",
+  "base_url": "http://127.0.0.1:8080/v1",
+  "model": "qwen4",
   "api_key": "not-needed",
   "max_steps": 80,
   "terminal_timeout": 600,
   "max_tool_output_chars": 6000,
   "context_budget_chars": 32000,
+  "context_window_tokens": 32768,
   "sub_agent_max_steps": 30,
   "show_reasoning": true,
   "stream_reasoning": true,
-  "max_tokens": 8192,
+  "max_tokens": 4096,
   "temperature": 1.0,
   "reasoning_effort": "low",
-  "thinking_budget": 256
+  "thinking_budget": 256,
+  "dynamic_tool_discovery": true,
+  "max_concurrent_tasks": 1,
+  "max_concurrent_agents": 1,
+  "desktop_vision": false,
+  "llm_capabilities": {
+    "vision": false,
+    "embeddings": false,
+    "tools": true,
+    "reasoning": true,
+    "parallel_tool_calls": true,
+    "stream_usage": true
+  }
 }
